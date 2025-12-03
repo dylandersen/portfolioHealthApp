@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomTab xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Service case metrics and health</description>
+    <flexiPage>Service_Overview</flexiPage>
+    <label>Service Overview</label>
+    <motif>Custom19: Service</motif>
+</CustomTab>

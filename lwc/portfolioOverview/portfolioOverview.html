@@ -1,0 +1,297 @@
+<template>
+  <lightning-card>
+    <!-- Header with date range filter -->
+    <div slot="title">
+      <div class="custom-header">
+        <div class="icon-container">
+          <lightning-icon
+            icon-name="standard:dashboard"
+            size="small"
+            class="header-icon"
+          ></lightning-icon>
+        </div>
+        <div class="title-container">
+          <h2 class="card-title">Portfolio Health Overview</h2>
+          <p class="powered-by">Executive Dashboard</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Date Range Selector -->
+    <div slot="actions">
+      <lightning-combobox
+        name="dayRange"
+        label="Time Range"
+        value={selectedDayRange}
+        options={dayRangeOptions}
+        onchange={handleDayRangeChange}
+        variant="label-hidden"
+        class="date-range-selector"
+      ></lightning-combobox>
+      <lightning-button
+        icon-name="utility:refresh"
+        variant="neutral"
+        onclick={handleAnalyze}
+        title="Refresh portfolio health"
+        class="refresh-button"
+      ></lightning-button>
+    </div>
+
+    <!-- Loading State -->
+    <template if:true={isLoading}>
+      <div class="loading-container">
+        <div class="spinner"></div>
+        <p class="loading-text">Analyzing portfolio health...</p>
+      </div>
+    </template>
+
+    <!-- Error State -->
+    <template if:true={hasError}>
+      <div class="slds-p-around_medium">
+        <lightning-icon
+          icon-name="utility:error"
+          variant="error"
+          size="small"
+        ></lightning-icon>
+        <span class="slds-m-left_small">{errorMessage}</span>
+      </div>
+    </template>
+
+    <!-- Portfolio Health Cards Grid -->
+    <template if:true={hasData}>
+      <div class="portfolio-grid">
+        <!-- Account Health Card -->
+        <div class="health-card">
+          <div class="health-card-header">
+            <lightning-icon
+              icon-name="standard:account"
+              size="small"
+              class="card-icon"
+            ></lightning-icon>
+            <h3 class="health-card-title">Accounts Health</h3>
+          </div>
+
+          <div class="health-card-body">
+            <!-- Circular Progress Gauge -->
+            <div class="circular-progress-container">
+              <svg class="circular-progress" width="140" height="140">
+                <circle
+                  class="progress-ring-bg"
+                  stroke="#e5e5e5"
+                  stroke-width="12"
+                  fill="transparent"
+                  r="70"
+                  cx="70"
+                  cy="70"
+                />
+                <circle
+                  class="progress-ring"
+                  stroke={accountScoreColor}
+                  stroke-width="12"
+                  fill="transparent"
+                  r="70"
+                  cx="70"
+                  cy="70"
+                  stroke-dasharray={progressDashArray}
+                  stroke-dashoffset={accountProgressDashOffset}
+                  stroke-linecap="round"
+                />
+              </svg>
+              <div class="gauge-content">
+                <div class="score-large">{accountScore}</div>
+                <div class="score-denominator">/100</div>
+              </div>
+            </div>
+
+            <!-- Status Badge -->
+            <div class="status-badge" data-status={accountStatus}>{accountStatus}</div>
+
+            <!-- Top Insights -->
+            <div class="insights-list" data-section="account"></div>
+          </div>
+
+          <div class="health-card-footer">
+            <lightning-button
+              label="View Details"
+              variant="brand"
+              onclick={handleViewAccounts}
+              class="view-details-btn"
+            ></lightning-button>
+          </div>
+        </div>
+
+        <!-- Pipeline Health Card -->
+        <div class="health-card">
+          <div class="health-card-header">
+            <lightning-icon
+              icon-name="standard:opportunity"
+              size="small"
+              class="card-icon"
+            ></lightning-icon>
+            <h3 class="health-card-title">Pipeline Health</h3>
+          </div>
+
+          <div class="health-card-body">
+            <div class="circular-progress-container">
+              <svg class="circular-progress" width="140" height="140">
+                <circle
+                  class="progress-ring-bg"
+                  stroke="#e5e5e5"
+                  stroke-width="12"
+                  fill="transparent"
+                  r="70"
+                  cx="70"
+                  cy="70"
+                />
+                <circle
+                  class="progress-ring"
+                  stroke={pipelineScoreColor}
+                  stroke-width="12"
+                  fill="transparent"
+                  r="70"
+                  cx="70"
+                  cy="70"
+                  stroke-dasharray={progressDashArray}
+                  stroke-dashoffset={pipelineProgressDashOffset}
+                  stroke-linecap="round"
+                />
+              </svg>
+              <div class="gauge-content">
+                <div class="score-large">{pipelineScore}</div>
+                <div class="score-denominator">/100</div>
+              </div>
+            </div>
+
+            <div class="status-badge" data-status={pipelineStatus}>{pipelineStatus}</div>
+
+            <div class="insights-list" data-section="pipeline"></div>
+          </div>
+
+          <div class="health-card-footer">
+            <lightning-button
+              label="View Details"
+              variant="brand"
+              onclick={handleViewPipeline}
+              class="view-details-btn"
+            ></lightning-button>
+          </div>
+        </div>
+
+        <!-- Service Health Card -->
+        <div class="health-card">
+          <div class="health-card-header">
+            <lightning-icon
+              icon-name="standard:case"
+              size="small"
+              class="card-icon"
+            ></lightning-icon>
+            <h3 class="health-card-title">Service Health</h3>
+          </div>
+
+          <div class="health-card-body">
+            <div class="circular-progress-container">
+              <svg class="circular-progress" width="140" height="140">
+                <circle
+                  class="progress-ring-bg"
+                  stroke="#e5e5e5"
+                  stroke-width="12"
+                  fill="transparent"
+                  r="70"
+                  cx="70"
+                  cy="70"
+                />
+                <circle
+                  class="progress-ring"
+                  stroke={serviceScoreColor}
+                  stroke-width="12"
+                  fill="transparent"
+                  r="70"
+                  cx="70"
+                  cy="70"
+                  stroke-dasharray={progressDashArray}
+                  stroke-dashoffset={serviceProgressDashOffset}
+                  stroke-linecap="round"
+                />
+              </svg>
+              <div class="gauge-content">
+                <div class="score-large">{serviceScore}</div>
+                <div class="score-denominator">/100</div>
+              </div>
+            </div>
+
+            <div class="status-badge" data-status={serviceStatus}>{serviceStatus}</div>
+
+            <div class="insights-list" data-section="service"></div>
+          </div>
+
+          <div class="health-card-footer">
+            <lightning-button
+              label="View Details"
+              variant="brand"
+              onclick={handleViewService}
+              class="view-details-btn"
+            ></lightning-button>
+          </div>
+        </div>
+
+        <!-- Team Performance Card -->
+        <div class="health-card">
+          <div class="health-card-header">
+            <lightning-icon
+              icon-name="standard:people"
+              size="small"
+              class="card-icon"
+            ></lightning-icon>
+            <h3 class="health-card-title">Team Performance</h3>
+          </div>
+
+          <div class="health-card-body">
+            <div class="circular-progress-container">
+              <svg class="circular-progress" width="140" height="140">
+                <circle
+                  class="progress-ring-bg"
+                  stroke="#e5e5e5"
+                  stroke-width="12"
+                  fill="transparent"
+                  r="70"
+                  cx="70"
+                  cy="70"
+                />
+                <circle
+                  class="progress-ring"
+                  stroke={teamScoreColor}
+                  stroke-width="12"
+                  fill="transparent"
+                  r="70"
+                  cx="70"
+                  cy="70"
+                  stroke-dasharray={progressDashArray}
+                  stroke-dashoffset={teamProgressDashOffset}
+                  stroke-linecap="round"
+                />
+              </svg>
+              <div class="gauge-content">
+                <div class="score-large">{teamScore}</div>
+                <div class="score-denominator">/100</div>
+              </div>
+            </div>
+
+            <div class="status-badge" data-status={teamStatus}>{teamStatus}</div>
+
+            <div class="insights-list" data-section="team"></div>
+          </div>
+
+          <div class="health-card-footer">
+            <lightning-button
+              label="View Details"
+              variant="brand"
+              onclick={handleViewTeam}
+              class="view-details-btn"
+            ></lightning-button>
+          </div>
+        </div>
+      </div>
+    </template>
+  </lightning-card>
+</template>
+

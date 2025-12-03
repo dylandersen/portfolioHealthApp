@@ -1,0 +1,202 @@
+<template>
+  <lightning-card>
+    <!-- Header -->
+    <div slot="title">
+      <div class="custom-header">
+        <div class="icon-container at-risk">
+          <lightning-icon
+            icon-name="utility:warning"
+            size="small"
+            class="header-icon"
+          ></lightning-icon>
+        </div>
+        <div class="title-container">
+          <h2 class="card-title">At-Risk Accounts</h2>
+          <p class="powered-by">Top 10 Accounts Requiring Immediate Attention</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Refresh Button -->
+    <div slot="actions">
+      <lightning-button
+        icon-name="utility:refresh"
+        variant="neutral"
+        onclick={handleLoad}
+        title="Refresh at-risk accounts"
+        class="refresh-button"
+      ></lightning-button>
+    </div>
+
+    <!-- Loading State -->
+    <template if:true={isLoading}>
+      <div class="loading-container">
+        <div class="spinner"></div>
+        <p class="loading-text">Loading at-risk accounts...</p>
+      </div>
+    </template>
+
+    <!-- Error State -->
+    <template if:true={hasError}>
+      <div class="slds-p-around_medium">
+        <lightning-icon
+          icon-name="utility:error"
+          variant="error"
+          size="small"
+        ></lightning-icon>
+        <span class="slds-m-left_small">{errorMessage}</span>
+      </div>
+    </template>
+
+    <!-- At-Risk Accounts List -->
+    <template if:true={hasAccounts}>
+      <div class="accounts-list">
+        <template for:each={atRiskAccounts} for:item="account" for:index="index">
+          <div key={account.accountId} class="account-card">
+            <!-- Card Header -->
+            <div class="account-card-header">
+              <div
+                class="account-name-section"
+                data-account-id={account.accountId}
+                onclick={handleAccountClick}
+              >
+                <h3 class="account-name">{account.accountName}</h3>
+                <lightning-icon
+                  icon-name="utility:chevronright"
+                  size="x-small"
+                  class="nav-icon"
+                ></lightning-icon>
+              </div>
+              <div class="status-badge-container">
+                <span class="status-badge at-risk">{account.healthStatus}</span>
+              </div>
+            </div>
+
+            <!-- Card Body -->
+            <div class="account-card-body">
+              <!-- Mini Health Gauge -->
+              <div class="mini-gauge-section">
+                <div class="mini-circular-progress-container">
+                  <svg class="circular-progress" width="100" height="100">
+                    <circle
+                      class="progress-ring-bg"
+                      stroke="#e5e5e5"
+                      stroke-width="8"
+                      fill="transparent"
+                      r="50"
+                      cx="50"
+                      cy="50"
+                    />
+                    <circle
+                      class="progress-ring"
+                      stroke={account.scoreColor}
+                      stroke-width="8"
+                      fill="transparent"
+                      r="50"
+                      cx="50"
+                      cy="50"
+                      stroke-dasharray={progressDashArray}
+                      stroke-dashoffset={account.progressDashOffset}
+                      stroke-linecap="round"
+                    />
+                  </svg>
+                  <div class="gauge-content">
+                    <div class="score-text">{account.healthScore}</div>
+                  </div>
+                </div>
+                <div class="gauge-label">Health Score</div>
+              </div>
+
+              <!-- Account Metrics -->
+              <div class="metrics-section">
+                <div class="metric-row">
+                  <lightning-icon
+                    icon-name="standard:case"
+                    size="x-small"
+                    class="metric-icon"
+                  ></lightning-icon>
+                  <span class="metric-label">Open Cases:</span>
+                  <span class="metric-value">{account.openCases}</span>
+                </div>
+                <div class="metric-row">
+                  <lightning-icon
+                    icon-name="standard:opportunity"
+                    size="x-small"
+                    class="metric-icon"
+                  ></lightning-icon>
+                  <span class="metric-label">Active Opportunities:</span>
+                  <span class="metric-value">{account.activeOpportunities}</span>
+                </div>
+                <div class="metric-row">
+                  <lightning-icon
+                    icon-name="utility:money"
+                    size="x-small"
+                    class="metric-icon"
+                  ></lightning-icon>
+                  <span class="metric-label">Pipeline Value:</span>
+                  <span class="metric-value">{account.pipelineValueFormatted}</span>
+                </div>
+              </div>
+
+              <!-- Recommendations -->
+              <div class="recommendations-section">
+                <h4 class="recommendations-header">Recommended Actions</h4>
+                <template for:each={account.topRecommendations} for:item="recommendation" for:index="recIndex">
+                  <div
+                    key={recommendation}
+                    class="recommendation-item"
+                    data-account-index={index}
+                    data-rec-index={recIndex}
+                    lwc:dom="manual"
+                  ></div>
+                </template>
+              </div>
+            </div>
+
+            <!-- Card Footer -->
+            <div class="account-card-footer">
+              <lightning-button
+                label="Analyze Full Health"
+                variant="brand-outline"
+                icon-name="utility:search"
+                data-account-id={account.accountId}
+                onclick={handleAnalyzeFullHealth}
+                class="action-button"
+              ></lightning-button>
+              <lightning-button
+                label="View Account"
+                variant="brand"
+                icon-name="utility:open"
+                data-account-id={account.accountId}
+                onclick={handleAccountClick}
+                class="action-button"
+              ></lightning-button>
+            </div>
+          </div>
+        </template>
+      </div>
+    </template>
+
+    <!-- Empty State -->
+    <template if:false={hasAccounts}>
+      <template if:false={isLoading}>
+        <template if:false={hasError}>
+          <div class="slds-p-around_large slds-text-align_center">
+            <lightning-icon
+              icon-name="utility:success"
+              size="large"
+              variant="success"
+            ></lightning-icon>
+            <h3 class="slds-text-heading_medium slds-m-top_medium">
+              No At-Risk Accounts Found
+            </h3>
+            <p class="slds-m-top_small slds-text-color_weak">
+              All accounts are in good health. Great work!
+            </p>
+          </div>
+        </template>
+      </template>
+    </template>
+  </lightning-card>
+</template>
+

@@ -1,0 +1,127 @@
+<template>
+  <lightning-card>
+    <div slot="title">
+      <div class="custom-header">
+        <div class="icon-container">
+          <lightning-icon
+            icon-name="standard:case"
+            size="small"
+            class="header-icon"
+          ></lightning-icon>
+        </div>
+        <div class="title-container">
+          <h2 class="card-title">Service Overview</h2>
+          <p class="powered-by">Case Metrics and Trends</p>
+        </div>
+      </div>
+    </div>
+
+    <div slot="actions">
+      <lightning-combobox
+        name="dayRange"
+        label="Time Range"
+        value={selectedDayRange}
+        options={dayRangeOptions}
+        onchange={handleDayRangeChange}
+        variant="label-hidden"
+        class="date-range-selector"
+      ></lightning-combobox>
+      <lightning-button
+        icon-name="utility:refresh"
+        variant="neutral"
+        onclick={handleLoad}
+        title="Refresh service overview"
+        class="refresh-button"
+      ></lightning-button>
+    </div>
+
+    <template if:true={isLoading}>
+      <div class="loading-container">
+        <div class="spinner"></div>
+        <p class="loading-text">Loading service overview...</p>
+      </div>
+    </template>
+
+    <template if:true={hasError}>
+      <div class="slds-p-around_medium">
+        <lightning-icon
+          icon-name="utility:error"
+          variant="error"
+          size="small"
+        ></lightning-icon>
+        <span class="slds-m-left_small">{errorMessage}</span>
+      </div>
+    </template>
+
+    <template if:true={hasData}>
+      <div class="service-content">
+        <!-- Top Metrics Row -->
+        <div class="metrics-row">
+          <div class="metric-card">
+            <lightning-icon
+              icon-name="standard:case"
+              size="small"
+            ></lightning-icon>
+            <div class="metric-value">{serviceData.totalCases}</div>
+            <div class="metric-label">Total Cases</div>
+          </div>
+          <div class="metric-card">
+            <lightning-icon
+              icon-name="utility:clock"
+              size="small"
+            ></lightning-icon>
+            <div class="metric-value">{serviceData.avgResolutionTime}</div>
+            <div class="metric-label">Avg Resolution (days)</div>
+          </div>
+          <div class="metric-card warning">
+            <lightning-icon
+              icon-name="utility:warning"
+              size="small"
+            ></lightning-icon>
+            <div class="metric-value">{serviceData.highPriorityCases}</div>
+            <div class="metric-label">High Priority</div>
+          </div>
+          <div class="metric-card">
+            <lightning-icon
+              icon-name="utility:success"
+              size="small"
+            ></lightning-icon>
+            <div class="metric-value">{serviceData.slaCompliance}%</div>
+            <div class="metric-label">SLA Compliance</div>
+          </div>
+        </div>
+
+        <!-- High Priority Cases List -->
+        <template if:true={hasHighPriorityCases}>
+          <div class="high-priority-section">
+            <h3 class="section-title">High Priority Open Cases</h3>
+            <div class="cases-list">
+              <template
+                for:each={serviceData.highPriorityCasesList}
+                for:item="caseItem"
+              >
+                <div
+                  key={caseItem.caseId}
+                  class="case-card"
+                  data-case-id={caseItem.caseId}
+                  onclick={handleCaseClick}
+                >
+                  <div class="case-header">
+                    <span class="case-number">{caseItem.caseNumber}</span>
+                    <span class="case-priority">{caseItem.priority}</span>
+                  </div>
+                  <div class="case-subject">{caseItem.subject}</div>
+                  <div class="case-meta">
+                    <span>Age: {caseItem.ageInDays} days</span>
+                    <span class="case-status">{caseItem.status}</span>
+                  </div>
+                </div>
+              </template>
+            </div>
+          </div>
+        </template>
+      </div>
+    </template>
+  </lightning-card>
+</template>
+

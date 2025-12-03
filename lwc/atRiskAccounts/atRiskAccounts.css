@@ -1,0 +1,324 @@
+/* Custom Header */
+.custom-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.icon-container {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.icon-container.at-risk {
+  background: linear-gradient(135deg, #fe9339 0%, #ea001e 100%);
+}
+
+.header-icon {
+  --slds-c-icon-color-foreground: white;
+  --slds-c-icon-color-foreground-default: white;
+}
+
+.title-container {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.card-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #080707;
+  margin: 0;
+  line-height: 1.25;
+}
+
+.powered-by {
+  font-size: 0.75rem;
+  color: #706e6b;
+  font-weight: 400;
+  line-height: 1;
+}
+
+/* Loading State */
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 200px;
+  padding: 2rem 1rem;
+}
+
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid #f3f3f3;
+  border-top: 4px solid #0176d3;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 1rem;
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.loading-text {
+  font-size: 1rem;
+  color: #706e6b;
+  font-weight: 500;
+}
+
+/* Accounts List - 2 Column Grid Layout */
+.accounts-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.5rem;
+  padding: 1.5rem;
+}
+
+/* Account Card */
+.account-card {
+  background: linear-gradient(135deg, #ffffff 0%, #f9f9f9 100%);
+  border-radius: 0.5rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  border: 1px solid #e5e5e5;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.account-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.account-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid #e5e5e5;
+  background: #ffffff;
+  border-radius: 0.5rem 0.5rem 0 0;
+}
+
+.account-name-section {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  flex: 1;
+}
+
+.account-name-section:hover .account-name {
+  color: #0176d3;
+  text-decoration: underline;
+}
+
+.account-name {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #080707;
+  margin: 0;
+  transition: color 0.2s ease;
+}
+
+.nav-icon {
+  --slds-c-icon-color-foreground: #706e6b;
+  --slds-c-icon-color-foreground-default: #706e6b;
+  transition: transform 0.2s ease;
+}
+
+.account-name-section:hover .nav-icon {
+  transform: translateX(4px);
+}
+
+.status-badge-container {
+  flex-shrink: 0;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 0.375rem 0.75rem;
+  border-radius: 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.status-badge.at-risk {
+  background: #ffebe6;
+  color: #ea001e;
+  border: 1px solid #ea001e;
+}
+
+/* Account Card Body */
+.account-card-body {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1.5rem;
+  padding: 1.5rem 1.25rem;
+}
+
+/* Mini Gauge Section */
+.mini-gauge-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.mini-circular-progress-container {
+  position: relative;
+  width: 100px;
+  height: 100px;
+  overflow: visible;
+}
+
+.circular-progress {
+  overflow: visible;
+}
+
+.progress-ring {
+  transition:
+    stroke-dashoffset 1s ease-in-out,
+    stroke 0.3s ease;
+  transform: rotate(-90deg);
+  transform-origin: 50% 50%;
+}
+
+.gauge-content {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+}
+
+.score-text {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #080707;
+}
+
+.gauge-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #706e6b;
+  text-align: center;
+}
+
+/* Metrics Section */
+.metrics-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.metric-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  background: #f3f3f3;
+  border-radius: 0.25rem;
+}
+
+.metric-icon {
+  flex-shrink: 0;
+}
+
+.metric-label {
+  font-size: 0.875rem;
+  color: #706e6b;
+  flex: 1;
+}
+
+.metric-value {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #080707;
+}
+
+/* Recommendations Section */
+.recommendations-section {
+  grid-column: 1 / -1;
+  margin-top: 0.5rem;
+}
+
+.recommendations-header {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #706e6b;
+  margin: 0 0 0.75rem 0;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.recommendation-item {
+  padding: 0.75rem;
+  margin-bottom: 0.5rem;
+  background: #fff3e6;
+  border-left: 3px solid #ff9800;
+  border-radius: 0.25rem;
+  font-size: 0.875rem;
+  color: #3e3e3c;
+  line-height: 1.5;
+}
+
+.recommendation-item:last-child {
+  margin-bottom: 0;
+}
+
+/* Account Card Footer */
+.account-card-footer {
+  display: flex;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  border-top: 1px solid #e5e5e5;
+  background: #ffffff;
+  border-radius: 0 0 0.5rem 0.5rem;
+}
+
+.action-button {
+  flex: 1;
+}
+
+/* Responsive adjustments */
+@media (max-width: 1024px) {
+  .accounts-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .account-card-body {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .mini-gauge-section {
+    margin: 0 auto;
+  }
+
+  .account-card-footer {
+    flex-direction: column;
+  }
+
+  .action-button {
+    width: 100%;
+  }
+}
+

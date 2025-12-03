@@ -1,0 +1,103 @@
+<template>
+  <lightning-card>
+    <div slot="title">
+      <div class="custom-header">
+        <div class="icon-container">
+          <lightning-icon
+            icon-name="standard:people"
+            size="small"
+            class="header-icon"
+          ></lightning-icon>
+        </div>
+        <div class="title-container">
+          <h2 class="card-title">Team Performance</h2>
+          <p class="powered-by">Top 5 Performers - Leaderboard</p>
+        </div>
+      </div>
+    </div>
+
+    <div slot="actions">
+      <lightning-combobox
+        name="dayRange"
+        label="Time Range"
+        value={selectedDayRange}
+        options={dayRangeOptions}
+        onchange={handleDayRangeChange}
+        variant="label-hidden"
+        class="date-range-selector"
+      ></lightning-combobox>
+      <lightning-button
+        icon-name="utility:refresh"
+        variant="neutral"
+        onclick={handleLoad}
+        title="Refresh team performance"
+        class="refresh-button"
+      ></lightning-button>
+    </div>
+
+    <template if:true={isLoading}>
+      <div class="loading-container">
+        <div class="spinner"></div>
+        <p class="loading-text">Loading team performance...</p>
+      </div>
+    </template>
+
+    <template if:true={hasError}>
+      <div class="slds-p-around_medium">
+        <lightning-icon
+          icon-name="utility:error"
+          variant="error"
+          size="small"
+        ></lightning-icon>
+        <span class="slds-m-left_small">{errorMessage}</span>
+      </div>
+    </template>
+
+    <template if:true={hasTeamData}>
+      <div class="team-grid">
+        <template for:each={teamData} for:item="rep">
+          <div key={rep.userId} class="rep-card">
+            <div class="rep-header">
+              <div class="rep-header-left">
+                <lightning-avatar
+                  src=""
+                  fallback-icon-name="standard:user"
+                  size="medium"
+                  variant="circle"
+                  alternative-text={rep.name}
+                ></lightning-avatar>
+                <h3 class="rep-name">{rep.name}</h3>
+              </div>
+              <span class={rep.statusClass}>{rep.performanceStatus}</span>
+            </div>
+            <div class="rep-score">
+              <span class="score-value" style={rep.scoreColor}>
+                {rep.performanceScore}
+              </span>
+              <span class="score-label">/100</span>
+            </div>
+            <div class="rep-metrics">
+              <div class="metric-item">
+                <span class="metric-label">Activities:</span>
+                <span class="metric-value">{rep.activityCount}</span>
+              </div>
+              <div class="metric-item">
+                <span class="metric-label">Deals Won:</span>
+                <span class="metric-value">{rep.dealsWon}</span>
+              </div>
+              <div class="metric-item">
+                <span class="metric-label">Revenue:</span>
+                <span class="metric-value">{rep.revenueFormatted}</span>
+              </div>
+              <div class="metric-item">
+                <span class="metric-label">Win Rate:</span>
+                <span class="metric-value">{rep.winRateFormatted}</span>
+              </div>
+            </div>
+          </div>
+        </template>
+      </div>
+    </template>
+  </lightning-card>
+</template>
+
